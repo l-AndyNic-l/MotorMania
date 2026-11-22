@@ -1,6 +1,7 @@
-package com.example.motormania.view
+package com.example.motormania.view.movimiento
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -8,14 +9,16 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.Logout
 import androidx.compose.material.icons.filled.AddBox
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Home
-import androidx.compose.material.icons.filled.ShoppingCart
+import androidx.compose.material.icons.filled.SwapHoriz
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
@@ -26,33 +29,81 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
+import com.example.motormania.viewmodel.ConsumoViewModel
 import com.example.motormania.viewmodel.ProductoViewModel
+import com.example.motormania.viewmodel.VentaViewModel
+import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun ProductoScreen (
+fun ConsumoScreen (
     navController: NavController,
-    viewModel: ProductoViewModel
+    viewModel: ConsumoViewModel,
+    productoViewModel: ProductoViewModel
 ) {
     val estado by viewModel.estado.collectAsState()
+    val scope = rememberCoroutineScope()
+
+    LaunchedEffect(Unit) {
+        productoViewModel.obtenerProductos()
+    }
 
     Scaffold(
         modifier = Modifier.fillMaxSize(),
         topBar = {
             TopAppBar(
-                title = { Text(text = "MotorMania - Admin") },
+                navigationIcon = {
+                    IconButton(
+                        onClick = {
+                            navController.navigate("inicio") {
+                                popUpTo("inicio") { inclusive = true }
+                                launchSingleTop = true
+                            }
+                        }
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.Home,
+                            contentDescription = "Inicio"
+                        )
+                    }
+                },
+                title = {
+                    Box(
+                        modifier = Modifier.fillMaxWidth(),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Text(text = "MotorMania - Movimientos")
+                    }
+                },
                 colors = TopAppBarDefaults.topAppBarColors(
                     containerColor = MaterialTheme.colorScheme.primaryContainer,
                     titleContentColor = MaterialTheme.colorScheme.onPrimaryContainer
-                )
+                ),
+                actions = {
+                    IconButton(
+                        onClick = {
+                            navController.navigate("inicio-sesion") {
+                                popUpTo(navController.graph.id) { inclusive = true }
+                                launchSingleTop = true
+                            }
+                        }
+                    ) {
+                        Icon(
+                            imageVector = Icons.AutoMirrored.Filled.Logout,
+                            contentDescription = "Cerrar sesión"
+                        )
+                    }
+                }
             )
         },
 
@@ -60,25 +111,27 @@ fun ProductoScreen (
             NavigationBar {
                 NavigationBarItem(
                     selected = false,
-                    onClick = {navController.navigate("inicio")},
-                    icon = { Icon(Icons.Default.Home, contentDescription = "Inicio") },
-                    label = { Text("Inicio") }
-                )
-                NavigationBarItem(
-                    selected = false,
-                    onClick = {navController.navigate("lista-productos")},
-                    icon = { Icon(Icons.Default.ShoppingCart, contentDescription = "Productos") },
-                    label = { Text("Productos") }
+                    onClick = { navController.navigate("lista-movimientos") },
+                    icon = {
+                        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                            Icon(
+                                imageVector = Icons.Default.SwapHoriz,
+                                contentDescription = "Flecha izquierda y derecha",
+                                modifier = Modifier.padding(bottom = 0.dp)
+                            )
+                        }
+                    },
+                    label = { Text("Movimientos") }
                 )
                 NavigationBarItem(
                     selected = true,
-                    onClick = {navController.navigate("registrar-producto")},
+                    onClick = { navController.navigate("registrar-movimiento") },
                     icon = { Icon(Icons.Default.AddBox, contentDescription = "Agregar") },
                     label = { Text("Agregar") }
                 )
                 NavigationBarItem(
                     selected = false,
-                    onClick = {navController.navigate("lista-productos-editar")},
+                    onClick = { navController.navigate("lista-movimientos-editar") },
                     icon = { Icon(Icons.Default.Edit, contentDescription = "Editar") },
                     label = { Text("Editar") }
                 )
@@ -96,7 +149,7 @@ fun ProductoScreen (
             verticalArrangement = Arrangement.Top
         ) {
             Text(
-                text = "Registro Producto",
+                text = "Registro Consumo",
                 style = MaterialTheme.typography.headlineMedium,
                 fontWeight = FontWeight.Bold,
                 textAlign = TextAlign.Center,
@@ -119,12 +172,12 @@ fun ProductoScreen (
             )
 
             OutlinedTextField(
-                value = estado.img,
-                onValueChange = viewModel::onImgChange,
-                label = { Text(text = "Img (ej: https):") },
-                isError = estado.errores.img != null,
+                value = estado.usuario,
+                onValueChange = viewModel::onUsuarioChange,
+                label = { Text(text = "Usuario (ej: 123):") },
+                isError = estado.errores.usuario != null,
                 supportingText = {
-                    estado.errores.img?.let {
+                    estado.errores.usuario?.let {
                         Text(it, color = MaterialTheme.colorScheme.error)
                     }
                 },
@@ -132,38 +185,12 @@ fun ProductoScreen (
             )
 
             OutlinedTextField(
-                value = estado.nombre,
-                onValueChange = viewModel::onNombreChange,
-                label = { Text(text = "Nombre:") },
-                isError = estado.errores.nombre != null,
+                value = estado.producto,
+                onValueChange = viewModel::onProductoChange,
+                label = { Text(text = "Producto (ej: 123):") },
+                isError = estado.errores.producto != null,
                 supportingText = {
-                    estado.errores.nombre?.let {
-                        Text(it, color = MaterialTheme.colorScheme.error)
-                    }
-                },
-                modifier = Modifier.fillMaxWidth()
-            )
-
-            OutlinedTextField(
-                value = estado.categoria,
-                onValueChange = viewModel::onCategoriaChange,
-                label = { Text(text = "Categoria:") },
-                isError = estado.errores.categoria != null,
-                supportingText = {
-                    estado.errores.categoria?.let {
-                        Text(it, color = MaterialTheme.colorScheme.error)
-                    }
-                },
-                modifier = Modifier.fillMaxWidth()
-            )
-
-            OutlinedTextField(
-                value = estado.precio,
-                onValueChange = viewModel::onPrecioChange,
-                label = { Text(text = "Precio $:") },
-                isError = estado.errores.precio != null,
-                supportingText = {
-                    estado.errores.precio?.let {
+                    estado.errores.producto?.let {
                         Text(it, color = MaterialTheme.colorScheme.error)
                     }
                 },
@@ -183,30 +210,19 @@ fun ProductoScreen (
                 modifier = Modifier.fillMaxWidth()
             )
 
-            OutlinedTextField(
-                value = estado.stockMinimo,
-                onValueChange = viewModel::onStockMinimoChange,
-                label = { Text(text = "Stock Mínimo:") },
-                isError = estado.errores.stockMinimo != null,
-                supportingText = {
-                    estado.errores.stockMinimo?.let {
-                        Text(it, color = MaterialTheme.colorScheme.error)
-                    }
-                },
-                modifier = Modifier.fillMaxWidth()
-            )
-
             Button(
                 onClick = {
-                    if (viewModel.validarFormulario()) {
-                        viewModel.guardar()
+                    scope.launch {
+                        if (viewModel.validarFormulario()) {
+                            viewModel.guardar()
+                        }
                     }
                 },
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(top = 8.dp)
             ) {
-                Text(text = "Crear Producto")
+                Text(text = "Crear Consumo")
             }
 
             if (estado.guardadoExitosamente) {
@@ -215,16 +231,16 @@ fun ProductoScreen (
                         viewModel.onUpdateGuardadoExitoso(false)
                     },
                     title = {
-                        Text("¡Producto guardado!")
+                        Text("¡Consumo guardado!")
                     },
                     text = {
-                        Text("El producto se ha guardado exitosamente.")
+                        Text("El consumo se ha guardado exitosamente.")
                     },
                     confirmButton = {
                         TextButton(
                             onClick = {
                                 viewModel.onUpdateGuardadoExitoso(false)
-                                navController.navigate("inicio")
+                                navController.navigate("lista-movimientos")
                                 viewModel.limpiarCampos()
                             }
                         ) {

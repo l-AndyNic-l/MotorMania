@@ -3,7 +3,7 @@ package com.example.motormania.viewmodel
 import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
-import com.example.motormania.data.local.ProductoDataBase
+import com.example.motormania.data.local.AppDataBase
 import com.example.motormania.model.ProductoErrores
 import com.example.motormania.model.ProductoUiState
 import com.example.motormania.repository.ProductoRepository
@@ -14,7 +14,7 @@ import kotlinx.coroutines.launch
 
 class ProductoViewModel(app: Application): AndroidViewModel(app) {
 
-    private val dao = ProductoDataBase.getDataBase(app).productoDao()
+    private val dao = AppDataBase.getDataBase(app).productoDao()
     private val _estado = MutableStateFlow(ProductoUiState())
     val estado: StateFlow<ProductoUiState> = _estado
 
@@ -84,10 +84,29 @@ class ProductoViewModel(app: Application): AndroidViewModel(app) {
         }
     }
 
-    fun onUpdateGuardando(valor: Boolean) {
+    fun onZonaChange(valor: String) {
         _estado.update {
             it.copy(
-                guardando = valor,
+                zona = valor,
+                errores = it.errores.copy(zona = null)
+            )
+        }
+    }
+
+    fun onRepisaChange(valor: String) {
+        _estado.update {
+            it.copy(
+                repisa = valor,
+                errores = it.errores.copy(repisa = null)
+            )
+        }
+    }
+
+    fun onEstanteChange(valor: String) {
+        _estado.update {
+            it.copy(
+                estante = valor,
+                errores = it.errores.copy(estante = null)
             )
         }
     }
@@ -108,6 +127,8 @@ class ProductoViewModel(app: Application): AndroidViewModel(app) {
         val precio = estadoActual.precio.toIntOrNull()
         val cantidad = estadoActual.cantidad.toIntOrNull()
         val stockMinimo = estadoActual.stockMinimo.toIntOrNull()
+        val repisa = estadoActual.repisa.toIntOrNull()
+        val estante = estadoActual.estante.toIntOrNull()
 
         val errores = ProductoErrores(
             codigo = when {
@@ -142,7 +163,28 @@ class ProductoViewModel(app: Application): AndroidViewModel(app) {
                 stockMinimo == null || stockMinimo < 0 ->
                     "Debe ser un stock mínimo válido"
                 else -> null
+            },
+
+            zona = if (estadoActual.zona.isBlank()) {
+                "Campo obligatorio"
+            } else if (estadoActual.zona.uppercase() !in listOf("A", "B", "C", "D")) {
+                "Las zonas deben ser A, B, C o D"
+            } else null,
+
+            repisa = when {
+                estadoActual.repisa.isBlank() -> "Campo obligatorio"
+                repisa == null -> "Debe ser una repisa válida"
+                estadoActual.repisa.toInt() !in 1..5 -> "Las repisas son de 1 a 5"
+                else -> null
+            },
+
+            estante = when {
+                estadoActual.estante.isBlank() -> "Campo obligatorio"
+                estante == null -> "Debe ser una repisa válida"
+                estadoActual.estante.toInt() !in 1..9 -> "Los estantes son de 1 a 9"
+                else -> null
             }
+
         )
 
         _estado.update {
@@ -156,7 +198,10 @@ class ProductoViewModel(app: Application): AndroidViewModel(app) {
             errores.categoria,
             errores.precio,
             errores.cantidad,
-            errores.stockMinimo
+            errores.stockMinimo,
+            errores.zona,
+            errores.repisa,
+            errores.estante
         ).isEmpty()
     }
 
@@ -169,7 +214,10 @@ class ProductoViewModel(app: Application): AndroidViewModel(app) {
                 categoria = "",
                 precio = "",
                 cantidad = "",
-                stockMinimo = ""
+                stockMinimo = "",
+                zona = "",
+                repisa = "",
+                estante = ""
             )
         }
     }
@@ -197,6 +245,27 @@ class ProductoViewModel(app: Application): AndroidViewModel(app) {
             }
         }
     }
+
+    fun obtenerTodosStockMinimo() {
+        viewModelScope.launch {
+            try {
+                _productos.value = ProductoRepository(dao).obtenerTodosStockMinimo()
+            } catch (e: Exception) {
+                println("Error al obtener productos: ${e.message}")
+            }
+        }
+    }
+
+    fun obtenerPorUbicacionExacta(zona: String, repisa: String, estante: String) {
+        viewModelScope.launch {
+            try {
+                _productos.value = ProductoRepository(dao).obtenerPorUbicacionExacta(zona, repisa.toInt(), estante.toInt())
+            } catch (e: Exception) {
+                println("Error al obtener productos: ${e.message}")
+            }
+        }
+    }
+
 
     fun obtenerProducto(codigo: String) {
         viewModelScope.launch {
@@ -226,6 +295,18 @@ class ProductoViewModel(app: Application): AndroidViewModel(app) {
 
             } catch (e: Exception) {
                 println("Error de Ejecución: ${e.message}")
+            }
+        }
+    }
+
+    fun eliminarProducto(codigo: String) {
+        viewModelScope.launch {
+            try {
+                ProductoRepository(dao).eliminar(codigo.toInt())
+                obtenerProductos()
+
+            } catch (e: Exception) {
+                println("Error al obtener producto: ${e.message}")
             }
         }
     }
