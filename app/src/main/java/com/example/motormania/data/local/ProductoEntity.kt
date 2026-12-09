@@ -14,6 +14,7 @@ data class ProductoEntity (
     val precio: Int,
     val cantidad: Int,
     val stockMinimo: Int,
+    val stockObjetivo: Int,
     val zona: String,
     val repisa: Int,
     val estante: Int

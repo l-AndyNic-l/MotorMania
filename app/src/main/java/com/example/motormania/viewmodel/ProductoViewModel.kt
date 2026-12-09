@@ -84,6 +84,15 @@ class ProductoViewModel(app: Application): AndroidViewModel(app) {
         }
     }
 
+    fun onStockObjetivo(valor: String) {
+        _estado.update {
+            it.copy(
+                stockObjetivo = valor,
+                errores = it.errores.copy(stockObjetivo = null)
+            )
+        }
+    }
+
     fun onZonaChange(valor: String) {
         _estado.update {
             it.copy(
@@ -127,6 +136,7 @@ class ProductoViewModel(app: Application): AndroidViewModel(app) {
         val precio = estadoActual.precio.toIntOrNull()
         val cantidad = estadoActual.cantidad.toIntOrNull()
         val stockMinimo = estadoActual.stockMinimo.toIntOrNull()
+        val stockObjetivo = estadoActual.stockObjetivo.toIntOrNull()
         val repisa = estadoActual.repisa.toIntOrNull()
         val estante = estadoActual.estante.toIntOrNull()
 
@@ -165,6 +175,13 @@ class ProductoViewModel(app: Application): AndroidViewModel(app) {
                 else -> null
             },
 
+            stockObjetivo = when {
+                estadoActual.stockObjetivo.isBlank() -> "Campo obligatorio"
+                stockObjetivo == null || stockObjetivo < estadoActual.stockMinimo.toInt() ->
+                    "Debe ser un stock objetivo mayor al minímo"
+                else -> null
+            },
+
             zona = if (estadoActual.zona.isBlank()) {
                 "Campo obligatorio"
             } else if (estadoActual.zona.uppercase() !in listOf("A", "B", "C", "D")) {
@@ -199,6 +216,7 @@ class ProductoViewModel(app: Application): AndroidViewModel(app) {
             errores.precio,
             errores.cantidad,
             errores.stockMinimo,
+            errores.stockObjetivo,
             errores.zona,
             errores.repisa,
             errores.estante
@@ -215,6 +233,7 @@ class ProductoViewModel(app: Application): AndroidViewModel(app) {
                 precio = "",
                 cantidad = "",
                 stockMinimo = "",
+                stockObjetivo = "",
                 zona = "",
                 repisa = "",
                 estante = ""
@@ -265,7 +284,6 @@ class ProductoViewModel(app: Application): AndroidViewModel(app) {
             }
         }
     }
-
 
     fun obtenerProducto(codigo: String) {
         viewModelScope.launch {

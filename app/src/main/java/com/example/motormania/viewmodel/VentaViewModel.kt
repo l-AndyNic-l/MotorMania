@@ -1,11 +1,10 @@
 package com.example.motormania.viewmodel
 
+import android.R
 import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.motormania.data.local.AppDataBase
-import com.example.motormania.model.ProductoErrores
-import com.example.motormania.model.ProductoUiState
 import com.example.motormania.model.VentaErrores
 import com.example.motormania.model.VentaUiState
 import com.example.motormania.repository.ProductoRepository
@@ -109,7 +108,6 @@ class VentaViewModel (app: Application): AndroidViewModel(app) {
         val boleta = estadoActual.boleta.toIntOrNull()
         val producto = estadoActual.producto.toIntOrNull()
         val cantidad = estadoActual.cantidad.toIntOrNull()
-        val total = estadoActual.total.toIntOrNull()
 
         var errores = VentaErrores(
             codigo = when {
@@ -117,45 +115,42 @@ class VentaViewModel (app: Application): AndroidViewModel(app) {
                 codigo == null || codigo <= 0 -> "Código no válido"
                 else -> null
             },
+
             usuario = when {
                 estadoActual.usuario.isBlank() -> "Campo obligatorio"
                 usuario == null || usuario <= 0 -> "Usuario no válido"
                 else -> null
             },
+
             boleta = when {
                 estadoActual.boleta.isBlank() -> "Campo obligatorio"
                 boleta == null || boleta <= 0 -> "Boleta no válido"
                 else -> null
             },
+
             producto = when {
                 estadoActual.producto.isBlank() -> "Campo obligatorio"
                 producto == null || producto <= 0 -> "Producto no válido"
                 else -> null
             },
+
             cantidad = when {
                 estadoActual.cantidad.isBlank() -> "Campo obligatorio"
                 cantidad == null || cantidad <= 0 -> "Debe ser una cantidad válida"
                 else -> null
             },
-            total = when {
-                estadoActual.total.isBlank() -> "Campo obligatorio"
-                total == null || total < 0 -> "Debe ser un total válido"
-                else -> null
-            },
             estado = if (estadoActual.estado.isBlank()) "Campo obligatorio" else null
         )
 
-        // Si hay errores de formato, cortar
         if (listOfNotNull(
                 errores.codigo, errores.usuario, errores.boleta,
-                errores.producto, errores.cantidad, errores.total, errores.estado
+                errores.producto, errores.cantidad, errores.estado
             ).isNotEmpty()
         ) {
             _estado.update { it.copy(errores = errores) }
             return false
         }
 
-        // Consultar BD (SIN modificar)
         val productoDb = try {
             productoRepo.obtenerPorId(producto!!)
         } catch (e: Exception) {
@@ -265,6 +260,29 @@ class VentaViewModel (app: Application): AndroidViewModel(app) {
 
             } catch (e: Exception) {
                 println("Error al eliminar venta: ${e.message}")
+            }
+        }
+    }
+
+    fun calcularTotal() {
+        viewModelScope.launch {
+            val productoDb = try {
+                productoRepo.obtenerPorId(_estado.value.producto.toIntOrNull()!!)
+
+            } catch (e: Exception) {
+                null
+
+            }
+
+            val precio: Int = productoDb?.precio?.toIntOrNull() ?: 0
+            val cant = _estado.value.cantidad.toIntOrNull() ?: 0
+            val total: Int = precio * cant
+
+            _estado.update {
+                it.copy(
+                    total = total.toString(),
+                    errores = it.errores.copy(total = null)
+                )
             }
         }
     }

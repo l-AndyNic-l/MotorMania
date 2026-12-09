@@ -29,7 +29,6 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberCoroutineScope
@@ -39,7 +38,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
-import com.example.motormania.viewmodel.ProductoViewModel
 import com.example.motormania.viewmodel.VentaViewModel
 import kotlinx.coroutines.launch
 
@@ -71,6 +69,7 @@ fun EditarVentaScreen (
                         )
                     }
                 },
+
                 title = {
                     Box(
                         modifier = Modifier.fillMaxWidth(),
@@ -79,10 +78,12 @@ fun EditarVentaScreen (
                         Text(text = "MotorMania - Movimientos")
                     }
                 },
+
                 colors = TopAppBarDefaults.topAppBarColors(
                     containerColor = MaterialTheme.colorScheme.primaryContainer,
                     titleContentColor = MaterialTheme.colorScheme.onPrimaryContainer
                 ),
+
                 actions = {
                     IconButton(
                         onClick = {
@@ -117,12 +118,14 @@ fun EditarVentaScreen (
                     },
                     label = { Text("Movimientos") }
                 )
+
                 NavigationBarItem(
                     selected = false,
                     onClick = { navController.navigate("registrar-movimiento") },
                     icon = { Icon(Icons.Default.AddBox, contentDescription = "Agregar") },
                     label = { Text("Agregar") }
                 )
+
                 NavigationBarItem(
                     selected = true,
                     onClick = { navController.navigate("lista-movimientos-editar") },

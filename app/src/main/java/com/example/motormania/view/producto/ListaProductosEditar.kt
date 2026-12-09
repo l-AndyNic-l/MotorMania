@@ -16,7 +16,6 @@ import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Inventory2
 import androidx.compose.material.icons.filled.QrCodeScanner
-import androidx.compose.material.icons.filled.ShoppingCart
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
@@ -69,6 +68,7 @@ fun ListaProductosEditarScreen(
                         )
                     }
                 },
+
                 title = {
                     Box(
                         modifier = Modifier.fillMaxWidth(),
@@ -77,10 +77,12 @@ fun ListaProductosEditarScreen(
                         Text(text = "MotorMania - Productos")
                     }
                 },
+
                 colors = TopAppBarDefaults.topAppBarColors(
                     containerColor = MaterialTheme.colorScheme.primaryContainer,
                     titleContentColor = MaterialTheme.colorScheme.onPrimaryContainer
                 ),
+
                 actions = {
                     IconButton(
                         onClick = {
@@ -107,12 +109,14 @@ fun ListaProductosEditarScreen(
                     icon = { Icon(Icons.Default.Inventory2, contentDescription = "Productos") },
                     label = { Text("Productos") }
                 )
+
                 NavigationBarItem(
                     selected = false,
                     onClick = { navController.navigate("registrar-producto") },
                     icon = { Icon(Icons.Default.AddBox, contentDescription = "Agregar") },
                     label = { Text("Agregar") }
                 )
+
                 NavigationBarItem(
                     selected = true,
                     onClick = { navController.navigate("lista-productos-editar") },

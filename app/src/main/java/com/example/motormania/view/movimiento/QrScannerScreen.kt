@@ -22,7 +22,6 @@ import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
 import com.example.motormania.utils.CameraPermissionHelper
 import com.example.motormania.utils.QrScanner
-import com.example.motormania.viewmodel.ProductoViewModel
 import com.example.motormania.viewmodel.QrViewModel
 import com.example.motormania.viewmodel.VentaViewModel
 

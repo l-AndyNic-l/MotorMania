@@ -35,7 +35,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
-import com.example.motormania.localdata.LocalData
 import com.example.motormania.viewmodel.VentaViewModel
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -69,6 +68,7 @@ fun ListaMovimientosEditarScreen(
                         )
                     }
                 },
+
                 title = {
                     Box(
                         modifier = Modifier.fillMaxWidth(),
@@ -77,10 +77,12 @@ fun ListaMovimientosEditarScreen(
                         Text(text = "MotorMania - Movimientos")
                     }
                 },
+
                 colors = TopAppBarDefaults.topAppBarColors(
                     containerColor = MaterialTheme.colorScheme.primaryContainer,
                     titleContentColor = MaterialTheme.colorScheme.onPrimaryContainer
                 ),
+
                 actions = {
                     IconButton(
                         onClick = {
@@ -115,12 +117,14 @@ fun ListaMovimientosEditarScreen(
                     },
                     label = { Text("Movimientos") }
                 )
+
                 NavigationBarItem(
                     selected = false,
                     onClick = { navController.navigate("registrar-movimiento") },
                     icon = { Icon(Icons.Default.AddBox, contentDescription = "Agregar") },
                     label = { Text("Agregar") }
                 )
+
                 NavigationBarItem(
                     selected = true,
                     onClick = { navController.navigate("lista-movimientos-editar") },
@@ -164,9 +168,4 @@ fun ListaMovimientosEditarScreen(
             }
         }
     }
-}
-
-@Composable
-private fun SpacerSection() {
-    Box(modifier = Modifier.padding(top = 12.dp))
 }

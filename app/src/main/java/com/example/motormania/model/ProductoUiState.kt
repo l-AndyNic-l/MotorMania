@@ -8,6 +8,7 @@ data class ProductoUiState (
     val precio: String = "",
     val cantidad: String = "",
     val stockMinimo: String = "",
+    val stockObjetivo: String = "",
     val zona: String = "",
     val repisa: String = "",
     val estante: String = "",

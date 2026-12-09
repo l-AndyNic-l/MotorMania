@@ -76,6 +76,7 @@ fun ReposicionScreen (
                         )
                     }
                 },
+
                 title = {
                     Box(
                         modifier = Modifier.fillMaxWidth(),
@@ -84,10 +85,12 @@ fun ReposicionScreen (
                         Text(text = "MotorMania - Movimientos")
                     }
                 },
+
                 colors = TopAppBarDefaults.topAppBarColors(
                     containerColor = MaterialTheme.colorScheme.primaryContainer,
                     titleContentColor = MaterialTheme.colorScheme.onPrimaryContainer
                 ),
+
                 actions = {
                     IconButton(
                         onClick = {
@@ -122,12 +125,14 @@ fun ReposicionScreen (
                     },
                     label = { Text("Movimientos") }
                 )
+
                 NavigationBarItem(
                     selected = true,
                     onClick = { navController.navigate("registrar-movimiento") },
                     icon = { Icon(Icons.Default.AddBox, contentDescription = "Agregar") },
                     label = { Text("Agregar") }
                 )
+
                 NavigationBarItem(
                     selected = false,
                     onClick = { navController.navigate("lista-movimientos-editar") },
@@ -229,12 +234,15 @@ fun ReposicionScreen (
                     onDismissRequest = {
                         viewModel.onUpdateGuardadoExitoso(false)
                     },
+
                     title = {
                         Text("¡Reposición guardada!")
                     },
+
                     text = {
                         Text("La reposición se ha guardado exitosamente.")
                     },
+
                     confirmButton = {
                         TextButton(
                             onClick = {

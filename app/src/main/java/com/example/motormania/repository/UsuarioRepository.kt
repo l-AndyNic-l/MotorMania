@@ -15,7 +15,8 @@ class UsuarioRepository(private val dao: UsuarioDao) {
             correo = usuario.correo,
             clave = usuario.clave,
             direccion = usuario.direccion,
-            promociones = if (usuario.promociones) "Suscrito" else "No Suscrito"
+            promociones = if (usuario.promociones) "Suscrito" else "No Suscrito",
+            tipo_usuario = usuario.tipo_usuario
         )
         dao.insertar(entity)
     }
@@ -29,8 +30,8 @@ class UsuarioRepository(private val dao: UsuarioDao) {
     suspend fun actualizar(usuario: UsuarioUiState) =
         dao.actualizar(usuario.toEntity())
 
-    suspend fun eliminar(usuario: UsuarioUiState) =
-        dao.eliminar(usuario.toEntity())
+    suspend fun eliminar(correo: String) =
+        dao.eliminar(correo)
 
 }
 
@@ -42,7 +43,8 @@ private fun UsuarioEntity.toUiState() = UsuarioUiState(
     correo = correo,
     clave = clave,
     direccion = direccion,
-    promociones = promociones == "Suscrito"
+    promociones = promociones == "Suscrito",
+    tipo_usuario = tipo_usuario
 )
 
 private fun UsuarioUiState.toEntity() = UsuarioEntity(
@@ -53,5 +55,6 @@ private fun UsuarioUiState.toEntity() = UsuarioEntity(
     correo = correo,
     clave = clave,
     direccion = direccion,
-    promociones = if (promociones) "Suscrito" else "No Suscrito"
+    promociones = if (promociones) "Suscrito" else "No Suscrito",
+    tipo_usuario = tipo_usuario
 )

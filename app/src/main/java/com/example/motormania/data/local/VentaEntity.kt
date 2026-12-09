@@ -2,9 +2,6 @@ package com.example.motormania.data.local
 
 import androidx.room.Entity
 import androidx.room.PrimaryKey
-import java.text.SimpleDateFormat
-import java.util.Date
-import java.util.Locale
 
 @Entity(tableName = "ventas")
 data class VentaEntity (

@@ -1,6 +1,5 @@
 package com.example.motormania.view.movimiento
 
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -15,16 +14,16 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Logout
 import androidx.compose.material.icons.filled.AddBox
-import androidx.compose.material.icons.filled.ArrowBack
-import androidx.compose.material.icons.filled.ArrowForward
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Inventory2
 import androidx.compose.material.icons.filled.ShoppingCart
 import androidx.compose.material.icons.filled.SwapHoriz
 import androidx.compose.material.icons.filled.Warning
+import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -36,19 +35,76 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
+import com.example.motormania.sesion.getTipoUsuarioOnce
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun MovimientosScreen(
     navController: NavController
 ) {
+    val context = LocalContext.current
+    var tipoUsuario by remember { mutableStateOf<String?>(null) }
+
+    LaunchedEffect(Unit) {
+        tipoUsuario = getTipoUsuarioOnce(context)
+    }
+
+    val esAdmin = tipoUsuario == "ADMIN"
+    val esModerador = tipoUsuario == "MODERADOR"
+    val tieneAcceso = esAdmin || esModerador
+
+    if (tipoUsuario != null && !tieneAcceso) {
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(16.dp),
+            contentAlignment = Alignment.Center
+        ) {
+            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                Text(
+                    text = "No tienes permiso para acceder a esta pantalla",
+                    style = MaterialTheme.typography.titleMedium,
+                    textAlign = TextAlign.Center
+                )
+
+                Spacer(Modifier.height(16.dp))
+
+                Button(
+                    onClick = {
+                        navController.navigate("inicio") {
+                            popUpTo("inicio") { inclusive = true }
+                            launchSingleTop = true
+                        }
+                    }
+                ) {
+                    Text("Volver al inicio")
+                }
+            }
+        }
+        return
+    }
+
+    if (tipoUsuario == null) {
+        Box(
+            modifier = Modifier.fillMaxSize(),
+            contentAlignment = Alignment.Center
+        ) {
+            CircularProgressIndicator()
+        }
+        return
+    }
 
     Scaffold(
         modifier = Modifier.fillMaxSize(),
@@ -66,6 +122,7 @@ fun MovimientosScreen(
                         Icon(Icons.Default.Home, contentDescription = "Inicio")
                     }
                 },
+
                 title = {
                     Box(
                         modifier = Modifier.fillMaxWidth(),
@@ -74,10 +131,12 @@ fun MovimientosScreen(
                         Text(text = "MotorMania - Movimientos")
                     }
                 },
+
                 colors = TopAppBarDefaults.topAppBarColors(
                     containerColor = MaterialTheme.colorScheme.primaryContainer,
                     titleContentColor = MaterialTheme.colorScheme.onPrimaryContainer
                 ),
+
                 actions = {
                     IconButton(
                         onClick = {
@@ -101,29 +160,27 @@ fun MovimientosScreen(
                 NavigationBarItem(
                     selected = false,
                     onClick = { navController.navigate("lista-movimientos") },
-                    icon = {
-                        Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                            Icon(
-                                imageVector = Icons.Default.SwapHoriz,
-                                contentDescription = "Flecha izquierda y derecha",
-                                modifier = Modifier.padding(bottom = 0.dp)
-                            )
-                        }
-                    },
+                    icon = { Icon(Icons.Default.SwapHoriz, contentDescription = "Movimientos") },
                     label = { Text("Movimientos") }
                 )
-                NavigationBarItem(
-                    selected = true,
-                    onClick = { navController.navigate("registrar-movimiento") },
-                    icon = { Icon(Icons.Default.AddBox, contentDescription = "Agregar") },
-                    label = { Text("Agregar") }
-                )
-                NavigationBarItem(
-                    selected = false,
-                    onClick = { navController.navigate("lista-movimientos-editar") },
-                    icon = { Icon(Icons.Default.Edit, contentDescription = "Editar") },
-                    label = { Text("Editar") }
-                )
+
+                if (esAdmin || esModerador) {
+                    NavigationBarItem(
+                        selected = true,
+                        onClick = { navController.navigate("registrar-movimiento") },
+                        icon = { Icon(Icons.Default.AddBox, contentDescription = "Agregar") },
+                        label = { Text("Agregar") }
+                    )
+                }
+
+                if (esAdmin) {
+                    NavigationBarItem(
+                        selected = false,
+                        onClick = { navController.navigate("lista-movimientos-editar") },
+                        icon = { Icon(Icons.Default.Edit, contentDescription = "Editar") },
+                        label = { Text("Editar") }
+                    )
+                }
             }
         }
 
@@ -162,21 +219,23 @@ fun MovimientosScreen(
 
             Spacer(Modifier.height(12.dp))
 
-            MovimientoOptionCard(
-                modifier = Modifier.fillMaxWidth(),
-                icon = {
-                    Icon(
-                        imageVector = Icons.Default.Inventory2,
-                        contentDescription = "Reposición",
-                        modifier = Modifier.size(48.dp),
-                        tint = MaterialTheme.colorScheme.secondary
-                    )
-                },
-                label = "Reposición producto",
-                onClick = { navController.navigate("registrar-reposicion") }
-            )
+            if (esAdmin) {
+                MovimientoOptionCard(
+                    modifier = Modifier.fillMaxWidth(),
+                    icon = {
+                        Icon(
+                            imageVector = Icons.Default.Inventory2,
+                            contentDescription = "Reposición",
+                            modifier = Modifier.size(48.dp),
+                            tint = MaterialTheme.colorScheme.secondary
+                        )
+                    },
+                    label = "Reposición producto",
+                    onClick = { navController.navigate("registrar-reposicion") }
+                )
 
-            Spacer(Modifier.height(12.dp))
+                Spacer(Modifier.height(12.dp))
+            }
 
             MovimientoOptionCard(
                 modifier = Modifier.fillMaxWidth(),

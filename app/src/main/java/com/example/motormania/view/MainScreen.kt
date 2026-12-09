@@ -13,10 +13,10 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Logout
-import androidx.compose.material.icons.filled.ArrowBack
-import androidx.compose.material.icons.filled.ArrowForward
+import androidx.compose.material.icons.filled.Article
 import androidx.compose.material.icons.filled.Inventory2
 import androidx.compose.material.icons.filled.LocationOn
+import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.ShoppingCart
 import androidx.compose.material.icons.filled.SwapHoriz
 import androidx.compose.material3.Card
@@ -30,19 +30,49 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
+import com.example.motormania.sesion.clearLoginInfo
+import com.example.motormania.sesion.getTipoUsuarioOnce
+import kotlinx.coroutines.launch
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
+
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun MainScreen(
     navController: NavController
 ) {
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+
+    var tipoUsuario by remember { mutableStateOf<String?>(null) }
+
+    LaunchedEffect(Unit) {
+        tipoUsuario = getTipoUsuarioOnce(context)
+    }
+
+    val esAdmin = tipoUsuario == "ADMIN"
+    val esModerador = tipoUsuario == "MODERADOR"
+    val esCliente = tipoUsuario == "CLIENTE"
+
+    val puedeVerProductos = esAdmin || esModerador || esCliente
+    val puedeVerMovimientos = esAdmin || esModerador
+    val puedeVerUbicacion = esAdmin || esModerador
+    val puedeVerReposicion = esAdmin
+    val puedeVerNoticias = esAdmin || esModerador || esCliente
+    val puedeVerUsuarios = esAdmin
 
     Scaffold(
         modifier = Modifier.fillMaxSize(),
@@ -53,12 +83,19 @@ fun MainScreen(
                     containerColor = MaterialTheme.colorScheme.primaryContainer,
                     titleContentColor = MaterialTheme.colorScheme.onPrimaryContainer
                 ),
+
                 actions = {
+                    IconButton(onClick = { navController.navigate("perfil") }) {
+                        Icon(Icons.Default.Person, contentDescription = "Perfil")
+                    }
                     IconButton(
                         onClick = {
-                            navController.navigate("inicio-sesion") {
-                                popUpTo(navController.graph.id) { inclusive = true }
-                                launchSingleTop = true
+                            scope.launch {
+                                clearLoginInfo(context)
+                                navController.navigate("inicio-sesion") {
+                                    popUpTo(navController.graph.id) { inclusive = true }
+                                    launchSingleTop = true
+                                }
                             }
                         }
                     ) {
@@ -70,7 +107,6 @@ fun MainScreen(
                 }
             )
         }
-
     ) { innerPadding ->
         Column(
             modifier = Modifier
@@ -92,36 +128,37 @@ fun MainScreen(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(16.dp)
             ) {
-                MenuCard(
-                    modifier = Modifier.weight(1f),
-                    icon = {
-                        Icon(
-                            imageVector = Icons.Default.Inventory2,
-                            contentDescription = "Productos",
-                            modifier = Modifier.size(48.dp),
-                            tint = MaterialTheme.colorScheme.primary
-                        )
-                    },
-                    label = "Productos",
-                    onClick = { navController.navigate("lista-productos") }
-                )
-                MenuCard(
-                    modifier = Modifier.weight(1f),
-                    icon = {
-                        Column(
-                            horizontalAlignment = Alignment.CenterHorizontally
-                        ) {
+                if (puedeVerProductos) {
+                    MenuCard(
+                        modifier = Modifier.weight(1f),
+                        icon = {
+                            Icon(
+                                imageVector = Icons.Default.Inventory2,
+                                contentDescription = "Productos",
+                                modifier = Modifier.size(48.dp),
+                                tint = MaterialTheme.colorScheme.primary
+                            )
+                        },
+                        label = "Productos",
+                        onClick = { navController.navigate("lista-productos") }
+                    )
+                }
+
+                if (puedeVerMovimientos) {
+                    MenuCard(
+                        modifier = Modifier.weight(1f),
+                        icon = {
                             Icon(
                                 imageVector = Icons.Default.SwapHoriz,
-                                contentDescription = "Flecha izquierda y derecha",
+                                contentDescription = "Movimientos",
                                 modifier = Modifier.size(55.dp),
                                 tint = MaterialTheme.colorScheme.primary
                             )
-                        }
-                    },
-                    label = "Movimientos",
-                    onClick = { navController.navigate("lista-movimientos") }
-                )
+                        },
+                        label = "Movimientos",
+                        onClick = { navController.navigate("lista-movimientos") }
+                    )
+                }
             }
 
             Spacer(Modifier.height(16.dp))
@@ -130,32 +167,76 @@ fun MainScreen(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(16.dp)
             ) {
-                MenuCard(
-                    modifier = Modifier.weight(1f),
-                    icon = {
-                        Icon(
-                            imageVector = Icons.Default.LocationOn,
-                            contentDescription = "Ubicación",
-                            modifier = Modifier.size(48.dp),
-                            tint = MaterialTheme.colorScheme.primary
-                        )
-                    },
-                    label = "Ubicación en bodega",
-                    onClick = { navController.navigate("lista-productos-ubicacion") }
-                )
-                MenuCard(
-                    modifier = Modifier.weight(1f),
-                    icon = {
-                        Icon(
-                            imageVector = Icons.Default.ShoppingCart,
-                            contentDescription = "Reposición",
-                            modifier = Modifier.size(48.dp),
-                            tint = MaterialTheme.colorScheme.primary
-                        )
-                    },
-                    label = "Reposición",
-                    onClick = { navController.navigate("lista-productos-stockminimo") }
-                )
+                if (puedeVerUbicacion) {
+                    MenuCard(
+                        modifier = Modifier.weight(1f),
+                        icon = {
+                            Icon(
+                                imageVector = Icons.Default.LocationOn,
+                                contentDescription = "Ubicación",
+                                modifier = Modifier.size(48.dp),
+                                tint = MaterialTheme.colorScheme.primary
+                            )
+                        },
+                        label = "Ubicación en bodega",
+                        onClick = { navController.navigate("lista-productos-ubicacion") }
+                    )
+                }
+
+                if (puedeVerReposicion) {
+                    MenuCard(
+                        modifier = Modifier.weight(1f),
+                        icon = {
+                            Icon(
+                                imageVector = Icons.Default.ShoppingCart,
+                                contentDescription = "Reposición",
+                                modifier = Modifier.size(48.dp),
+                                tint = MaterialTheme.colorScheme.primary
+                            )
+                        },
+                        label = "Reposición",
+                        onClick = { navController.navigate("lista-productos-stockminimo") }
+                    )
+                }
+            }
+
+            Spacer(Modifier.height(16.dp))
+
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(16.dp)
+            ) {
+                if (puedeVerNoticias) {
+                    MenuCard(
+                        modifier = Modifier.weight(1f),
+                        icon = {
+                            Icon(
+                                imageVector = Icons.Default.Article,
+                                contentDescription = "Noticias",
+                                modifier = Modifier.size(48.dp),
+                                tint = MaterialTheme.colorScheme.primary
+                            )
+                        },
+                        label = "Ver noticias",
+                        onClick = { navController.navigate("noticias") }
+                    )
+                }
+
+                if (puedeVerUsuarios) {
+                    MenuCard(
+                        modifier = Modifier.weight(1f),
+                        icon = {
+                            Icon(
+                                imageVector = Icons.Default.Person,
+                                contentDescription = "Usuarios",
+                                modifier = Modifier.size(48.dp),
+                                tint = MaterialTheme.colorScheme.primary
+                            )
+                        },
+                        label = "Usuarios",
+                        onClick = { navController.navigate("lista-usuarios-editar") }
+                    )
+                }
             }
         }
     }

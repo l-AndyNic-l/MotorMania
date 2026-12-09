@@ -87,7 +87,6 @@ fun ProductoCard(producto: ProductoUiState) {
 
                 Spacer(modifier = Modifier.height(8.dp))
 
-                // Ubicación física del producto
                 Text(
                     text = "Ubicación",
                     style = MaterialTheme.typography.labelMedium,

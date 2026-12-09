@@ -9,6 +9,8 @@ data class UsuarioUiState (
     val clave: String = "",
     val direccion: String = "",
     val promociones: Boolean = false,
+    val tipo_usuario: String = "",
+    val guardadoExitosamente: Boolean = false,
 
     val errores: UsuarioErrores = UsuarioErrores()
 )

@@ -14,7 +14,6 @@ import androidx.compose.material.icons.filled.AddBox
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Inventory2
-import androidx.compose.material.icons.filled.ShoppingCart
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -67,6 +66,7 @@ fun EditarScreen (
                         )
                     }
                 },
+
                 title = {
                     Box(
                         modifier = Modifier.fillMaxWidth(),
@@ -75,10 +75,12 @@ fun EditarScreen (
                         Text(text = "MotorMania - Productos")
                     }
                 },
+
                 colors = TopAppBarDefaults.topAppBarColors(
                     containerColor = MaterialTheme.colorScheme.primaryContainer,
                     titleContentColor = MaterialTheme.colorScheme.onPrimaryContainer
                 ),
+
                 actions = {
                     IconButton(
                         onClick = {
@@ -105,12 +107,14 @@ fun EditarScreen (
                     icon = { Icon(Icons.Default.Inventory2, contentDescription = "Productos") },
                     label = { Text("Productos") }
                 )
+
                 NavigationBarItem(
                     selected = false,
                     onClick = { navController.navigate("registrar-producto") },
                     icon = { Icon(Icons.Default.AddBox, contentDescription = "Agregar") },
                     label = { Text("Agregar") }
                 )
+
                 NavigationBarItem(
                     selected = true,
                     onClick = { navController.navigate("lista-productos-editar") },
@@ -225,6 +229,19 @@ fun EditarScreen (
                 isError = estado.errores.stockMinimo != null,
                 supportingText = {
                     estado.errores.stockMinimo?.let {
+                        Text(it, color = MaterialTheme.colorScheme.error)
+                    }
+                },
+                modifier = Modifier.fillMaxWidth()
+            )
+
+            OutlinedTextField(
+                value = estado.stockObjetivo,
+                onValueChange = viewModel::onStockObjetivo,
+                label = { Text(text = "Stock Objetivo:") },
+                isError = estado.errores.stockObjetivo != null,
+                supportingText = {
+                    estado.errores.stockObjetivo?.let {
                         Text(it, color = MaterialTheme.colorScheme.error)
                     }
                 },

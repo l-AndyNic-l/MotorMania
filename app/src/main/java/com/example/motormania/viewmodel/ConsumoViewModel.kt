@@ -6,11 +6,8 @@ import androidx.lifecycle.viewModelScope
 import com.example.motormania.data.local.AppDataBase
 import com.example.motormania.model.ConsumoErrores
 import com.example.motormania.model.ConsumoUiState
-import com.example.motormania.model.ReposicionUiState
-import com.example.motormania.model.VentaErrores
 import com.example.motormania.repository.ConsumoRepository
 import com.example.motormania.repository.ProductoRepository
-import com.example.motormania.repository.ReposicionRepository
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.update

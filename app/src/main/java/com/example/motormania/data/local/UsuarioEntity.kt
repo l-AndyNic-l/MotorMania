@@ -9,15 +9,15 @@ import androidx.room.PrimaryKey
     indices = [Index(value = ["correo"], unique = true)]
 )
 data class UsuarioEntity (
-    @PrimaryKey(autoGenerate = true)
-    val id: Long = 0,
-
     val nombre: String,
     val apellido: String,
     val nickname: String,
     val fechaNacimiento: String,
+
+    @PrimaryKey
     val correo: String,
     val clave: String,
     val direccion: String,
-    val promociones: String
+    val promociones: String,
+    val tipo_usuario: String
 )

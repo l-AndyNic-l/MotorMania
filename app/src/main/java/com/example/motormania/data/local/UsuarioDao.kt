@@ -1,7 +1,6 @@
 package com.example.guia_22.data.local
 
 import androidx.room.Dao
-import androidx.room.Delete
 import androidx.room.Insert
 import androidx.room.Query
 import androidx.room.Update
@@ -21,6 +20,6 @@ interface UsuarioDao {
     @Update
     suspend fun actualizar(usuario: UsuarioEntity)
 
-    @Delete
-    suspend fun eliminar(usuario: UsuarioEntity)
+    @Query("DELETE FROM usuarios WHERE correo = :correo")
+    suspend fun eliminar(correo: String)
 }

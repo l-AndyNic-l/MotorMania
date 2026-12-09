@@ -55,7 +55,9 @@ fun VentaCard(venta: VentaUiState) {
                         fontWeight = FontWeight.Bold,
                         color = MaterialTheme.colorScheme.onPrimaryContainer
                     )
+
                     Spacer(Modifier.height(4.dp))
+
                     Text(
                         text = "V00" + venta.codigo,
                         style = MaterialTheme.typography.bodySmall,
@@ -85,7 +87,7 @@ fun VentaCard(venta: VentaUiState) {
                 Spacer(modifier = Modifier.height(8.dp))
 
                 Text(
-                    text = "$${venta.total}.0",
+                    text = "$${venta.total}",
                     style = MaterialTheme.typography.titleLarge,
                     color = MaterialTheme.colorScheme.primary,
                     fontWeight = FontWeight.SemiBold

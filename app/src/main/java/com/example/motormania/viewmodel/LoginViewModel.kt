@@ -7,6 +7,7 @@ import com.example.motormania.data.local.AppDataBase
 import com.example.motormania.model.LoginErrores
 import com.example.motormania.model.LoginUiState
 import com.example.motormania.repository.UsuarioRepository
+import com.example.motormania.sesion.saveUserData
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.update
@@ -49,7 +50,7 @@ class LoginViewModel(app: Application): AndroidViewModel(app) {
         val estadoActual = _estado.value
 
         val errores = LoginErrores(
-            correo = if (!estadoActual.correo.contains("@duocuc.cl") && !estadoActual.correo.contains("@gmail.com")) "Correo inválido" else null,
+            correo = if (!estadoActual.correo.contains("@motormania.com") && !estadoActual.correo.contains("@duocuc.cl") && !estadoActual.correo.contains("@gmail.com")) "Correo inválido" else null,
             clave = if (estadoActual.clave.length < 6) "Debe tener al menos 6 caracteres" else null
         )
 
@@ -86,6 +87,7 @@ class LoginViewModel(app: Application): AndroidViewModel(app) {
                 if (usuario != null) {
                     if (usuario.clave == a.clave) {
                         onLogeadoChange("LOGEADO")
+                        saveUserData(getApplication(),usuario)
 
                     } else {
                         onLogeadoChange("CREDENCIALES ERRONEAS")

@@ -68,7 +68,9 @@ fun VentaCardEditar(
                         fontWeight = FontWeight.Bold,
                         color = MaterialTheme.colorScheme.onPrimaryContainer
                     )
+
                     Spacer(Modifier.height(4.dp))
+
                     Text(
                         text = "V00" + venta.codigo,
                         style = MaterialTheme.typography.bodySmall,
@@ -116,6 +118,7 @@ fun VentaCardEditar(
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.weight(1f)
                     )
+
                     Text(
                         text = venta.estado.uppercase(),
                         style = MaterialTheme.typography.bodySmall,
@@ -132,6 +135,7 @@ fun VentaCardEditar(
             }
 
             Spacer(modifier = Modifier.width(8.dp))
+
             Column(
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {

@@ -29,10 +29,15 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
+import com.example.motormania.sesion.getTipoUsuarioOnce
 import com.example.motormania.viewmodel.ProductoViewModel
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -42,10 +47,16 @@ fun ListaProductosScreen(
     viewModel: ProductoViewModel
 ) {
     val productos by viewModel.productos.collectAsState()
+    val context = LocalContext.current
+
+    var tipoUsuario by remember { mutableStateOf<String?>(null) }
 
     LaunchedEffect(Unit) {
         viewModel.obtenerProductos()
+        tipoUsuario = getTipoUsuarioOnce(context)
     }
+
+    val esAdmin = tipoUsuario == "ADMIN"
 
     Scaffold(
         modifier = Modifier.fillMaxSize(),
@@ -66,6 +77,7 @@ fun ListaProductosScreen(
                         )
                     }
                 },
+
                 title = {
                     Box(
                         modifier = Modifier.fillMaxWidth(),
@@ -74,10 +86,12 @@ fun ListaProductosScreen(
                         Text(text = "MotorMania - Productos")
                     }
                 },
+
                 colors = TopAppBarDefaults.topAppBarColors(
                     containerColor = MaterialTheme.colorScheme.primaryContainer,
                     titleContentColor = MaterialTheme.colorScheme.onPrimaryContainer
                 ),
+
                 actions = {
                     IconButton(
                         onClick = {
@@ -104,18 +118,24 @@ fun ListaProductosScreen(
                     icon = { Icon(Icons.Default.Inventory2, contentDescription = "Productos") },
                     label = { Text("Productos") }
                 )
-                NavigationBarItem(
-                    selected = false,
-                    onClick = { navController.navigate("registrar-producto") },
-                    icon = { Icon(Icons.Default.AddBox, contentDescription = "Agregar") },
-                    label = { Text("Agregar") }
-                )
-                NavigationBarItem(
-                    selected = false,
-                    onClick = { navController.navigate("lista-productos-editar") },
-                    icon = { Icon(Icons.Default.Edit, contentDescription = "Editar") },
-                    label = { Text("Editar") }
-                )
+
+                if (esAdmin) {
+                    NavigationBarItem(
+                        selected = false,
+                        onClick = { navController.navigate("registrar-producto") },
+                        icon = { Icon(Icons.Default.AddBox, contentDescription = "Agregar") },
+                        label = { Text("Agregar") }
+                    )
+                }
+
+                if (esAdmin) {
+                    NavigationBarItem(
+                        selected = false,
+                        onClick = { navController.navigate("lista-productos-editar") },
+                        icon = { Icon(Icons.Default.Edit, contentDescription = "Editar") },
+                        label = { Text("Editar") }
+                    )
+                }
             }
         }
 

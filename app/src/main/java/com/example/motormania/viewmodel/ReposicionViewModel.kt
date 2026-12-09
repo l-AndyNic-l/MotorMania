@@ -6,7 +6,6 @@ import androidx.lifecycle.viewModelScope
 import com.example.motormania.data.local.AppDataBase
 import com.example.motormania.model.ReposicionErrores
 import com.example.motormania.model.ReposicionUiState
-import com.example.motormania.model.VentaErrores
 import com.example.motormania.repository.ProductoRepository
 import com.example.motormania.repository.ReposicionRepository
 import kotlinx.coroutines.flow.MutableStateFlow
