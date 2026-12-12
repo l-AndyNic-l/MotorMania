@@ -69,7 +69,7 @@ La persistencia local utiliza Room con las tablas de usuarios, productos, ventas
 1. Clona el repositorio o descarga el proyecto.
 
    ```bash
-   git clone <URL_DEL_REPOSITORIO>
+   git clone https://github.com/l-AndyNic-l/MotorMania
    ```
 
 2. Abre la carpeta `MotorMania` desde Android Studio.
