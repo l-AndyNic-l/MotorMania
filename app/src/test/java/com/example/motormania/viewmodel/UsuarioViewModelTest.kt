@@ -4,9 +4,9 @@ import android.app.Application
 import android.content.Context
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
-import com.example.guia_22.data.local.UsuarioEntity
-import com.example.guia_22.model.UsuarioErrores
-import com.example.guia_22.model.UsuarioUiState
+import com.example.motormania.data.local.UsuarioEntity
+import com.example.motormania.model.UsuarioErrores
+import com.example.motormania.model.UsuarioUiState
 import com.example.motormania.data.local.AppDataBase
 import com.example.motormania.sesion.getUsuarioUiStateOnce
 import com.example.motormania.sesion.saveUserData

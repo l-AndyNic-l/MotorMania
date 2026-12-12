@@ -74,11 +74,10 @@ fun NoticiaCard(noticia: Noticia) {
                 if (!noticia.urlToImage.isNullOrBlank()) {
                     AsyncImage(
                         model = noticia.urlToImage,
-                        contentDescription = "Imagen de ${noticia.title}",
+                        contentDescription = "Imagen de ${noticia.title ?: "noticia"}",
                         contentScale = ContentScale.Crop,
                         modifier = Modifier.fillMaxWidth()
                     )
-
                 } else {
                     Icon(
                         imageVector = Icons.Default.OpenInBrowser,
@@ -92,7 +91,7 @@ fun NoticiaCard(noticia: Noticia) {
             Spacer(modifier = Modifier.height(12.dp))
 
             Text(
-                text = noticia.title,
+                text = noticia.title ?: "Sin título",
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.Bold,
                 maxLines = 3,
@@ -110,7 +109,7 @@ fun NoticiaCard(noticia: Noticia) {
                 )
                 Spacer(modifier = Modifier.width(4.dp))
                 Text(
-                    text = noticia.author,
+                    text = noticia.author ?: "Autor desconocido",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     maxLines = 1,

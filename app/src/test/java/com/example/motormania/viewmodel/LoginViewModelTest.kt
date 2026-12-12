@@ -4,7 +4,7 @@ import android.app.Application
 import android.content.Context
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
-import com.example.guia_22.data.local.UsuarioEntity
+import com.example.motormania.data.local.UsuarioEntity
 import com.example.motormania.data.local.AppDataBase
 import com.example.motormania.model.LoginErrores
 import com.example.motormania.sesion.saveUserData

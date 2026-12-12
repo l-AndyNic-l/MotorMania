@@ -1,4 +1,4 @@
-package com.example.guia_22.model
+package com.example.motormania.model
 
 data class UsuarioErrores (
     val nombre: String? = null,

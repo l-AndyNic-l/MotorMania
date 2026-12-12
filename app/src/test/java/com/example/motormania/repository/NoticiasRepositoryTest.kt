@@ -1,5 +1,6 @@
 package com.example.motormania.repository
 
+import com.example.motormania.data.remote.NewsApiService
 import com.example.motormania.data.remote.NewsRetrofitInstance
 import com.example.motormania.model.Noticia
 import com.example.motormania.model.NoticiasResponse
@@ -23,11 +24,14 @@ import org.junit.jupiter.api.Test
 class NoticiasRepositoryTest {
 
     private lateinit var repository: NoticiasRepository
+    private lateinit var api: NewsApiService
 
     @BeforeEach
     fun setUp() {
-        repository = NoticiasRepository()
+        api = mockk()
         mockkObject(NewsRetrofitInstance)
+        every { NewsRetrofitInstance.api } returns api
+        repository = NoticiasRepository()
     }
 
     @AfterEach
@@ -36,19 +40,19 @@ class NoticiasRepositoryTest {
     }
 
     private fun sourceEjemplo(
-        id: String = "motormania",
-        name: String = "MotorMania"
+        id: String? = "motormania",
+        name: String? = "MotorMania"
     ) = Source(id = id, name = name)
 
     private fun noticiaEjemplo(
-        author: String = "Juan Pérez",
-        title: String = "Nueva moto eléctrica",
-        description: String = "Descripción de la noticia",
-        url: String = "https://ejemplo.com/noticia",
-        urlToImage: String = "https://ejemplo.com/img.png",
-        publishedAt: String = "2024-01-15T10:00:00Z",
-        content: String = "Contenido completo",
-        source: Source = sourceEjemplo()
+        author: String? = "Juan Pérez",
+        title: String? = "Nueva moto eléctrica",
+        description: String? = "Descripción de la noticia",
+        url: String? = "https://ejemplo.com/noticia",
+        urlToImage: String? = "https://ejemplo.com/img.png",
+        publishedAt: String? = "2024-01-15T10:00:00Z",
+        content: String? = "Contenido completo",
+        source: Source? = sourceEjemplo()
     ) = Noticia(
         source = source,
         author = author,
@@ -74,15 +78,12 @@ class NoticiasRepositoryTest {
 
         @Test
         fun `retorna la lista de articulos cuando articles no es null`() = runTest {
-            val respuesta = responseEjemplo(
+            coEvery { api.getNoticias() } returns responseEjemplo(
                 articles = listOf(
                     noticiaEjemplo(title = "Moto 1"),
                     noticiaEjemplo(title = "Moto 2")
                 )
             )
-            every { NewsRetrofitInstance.api } returns mockk {
-                coEvery { getNoticias() } returns respuesta
-            }
 
             val resultado = repository.getNoticias()
 
@@ -93,10 +94,7 @@ class NoticiasRepositoryTest {
 
         @Test
         fun `retorna lista vacia cuando articles es null`() = runTest {
-            val respuesta = responseEjemplo(articles = null)
-            every { NewsRetrofitInstance.api } returns mockk {
-                coEvery { getNoticias() } returns respuesta
-            }
+            coEvery { api.getNoticias() } returns responseEjemplo(articles = null)
 
             val resultado = repository.getNoticias()
 
@@ -105,10 +103,7 @@ class NoticiasRepositoryTest {
 
         @Test
         fun `retorna lista vacia cuando articles es una lista vacia`() = runTest {
-            val respuesta = responseEjemplo(articles = emptyList())
-            every { NewsRetrofitInstance.api } returns mockk {
-                coEvery { getNoticias() } returns respuesta
-            }
+            coEvery { api.getNoticias() } returns responseEjemplo(articles = emptyList())
 
             val resultado = repository.getNoticias()
 
@@ -117,10 +112,7 @@ class NoticiasRepositoryTest {
 
         @Test
         fun `llama al API exactamente una vez`() = runTest {
-            val api = mockk<com.example.motormania.data.remote.NewsApiService> {
-                coEvery { getNoticias() } returns responseEjemplo()
-            }
-            every { NewsRetrofitInstance.api } returns api
+            coEvery { api.getNoticias() } returns responseEjemplo()
 
             repository.getNoticias()
 
@@ -139,13 +131,9 @@ class NoticiasRepositoryTest {
                 content = "Contenido Test",
                 source = sourceEjemplo(id = "src-test", name = "Fuente Test")
             )
-            val respuesta = responseEjemplo(articles = listOf(noticia))
-            every { NewsRetrofitInstance.api } returns mockk {
-                coEvery { getNoticias() } returns respuesta
-            }
+            coEvery { api.getNoticias() } returns responseEjemplo(articles = listOf(noticia))
 
-            val resultado = repository.getNoticias()
-            val obtenida = resultado.first()
+            val obtenida = repository.getNoticias().first()
 
             assertEquals("Autor Test", obtenida.author)
             assertEquals("Título Test", obtenida.title)
@@ -154,8 +142,29 @@ class NoticiasRepositoryTest {
             assertEquals("https://test.com/img.png", obtenida.urlToImage)
             assertEquals("2024-06-01T12:00:00Z", obtenida.publishedAt)
             assertEquals("Contenido Test", obtenida.content)
-            assertEquals("src-test", obtenida.source.id)
-            assertEquals("Fuente Test", obtenida.source.name)
+            assertEquals("src-test", obtenida.source?.id)
+            assertEquals("Fuente Test", obtenida.source?.name)
+        }
+
+        @Test
+        fun `maneja noticia con campos null sin fallar`() = runTest {
+            val noticiaConNulos = noticiaEjemplo(
+                author = null,
+                title = null,
+                description = null,
+                url = null,
+                urlToImage = null,
+                publishedAt = null,
+                content = null,
+                source = null
+            )
+            coEvery { api.getNoticias() } returns responseEjemplo(articles = listOf(noticiaConNulos))
+
+            val obtenida = repository.getNoticias().first()
+
+            assertEquals(null, obtenida.title)
+            assertEquals(null, obtenida.author)
+            assertEquals(null, obtenida.source)
         }
     }
 }

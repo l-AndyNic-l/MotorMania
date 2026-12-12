@@ -1,8 +1,8 @@
 package com.example.motormania.repository
 
-import com.example.guia_22.data.local.UsuarioDao
-import com.example.guia_22.data.local.UsuarioEntity
-import com.example.guia_22.model.UsuarioUiState
+import com.example.motormania.data.local.UsuarioDao
+import com.example.motormania.data.local.UsuarioEntity
+import com.example.motormania.model.UsuarioUiState
 
 class UsuarioRepository(private val dao: UsuarioDao) {
 

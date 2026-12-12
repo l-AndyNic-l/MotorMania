@@ -1,4 +1,4 @@
-package com.example.guia_22.data.local
+package com.example.motormania.data.local
 
 import androidx.room.Entity
 import androidx.room.Index

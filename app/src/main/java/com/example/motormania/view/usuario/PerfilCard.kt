@@ -28,7 +28,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
-import com.example.guia_22.model.UsuarioUiState
+import com.example.motormania.model.UsuarioUiState
 import com.example.motormania.viewmodel.UsuarioViewModel
 
 @Composable

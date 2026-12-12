@@ -14,7 +14,7 @@ import androidx.compose.ui.test.performTextInput
 import androidx.navigation.NavHostController
 import androidx.navigation.NavOptionsBuilder
 import androidx.test.ext.junit.runners.AndroidJUnit4
-import com.example.guia_22.model.UsuarioUiState
+import com.example.motormania.model.UsuarioUiState
 import com.example.motormania.viewmodel.UsuarioViewModel
 import io.mockk.every
 import io.mockk.mockk

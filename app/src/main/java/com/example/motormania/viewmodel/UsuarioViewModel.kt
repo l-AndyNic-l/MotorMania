@@ -1,14 +1,11 @@
 package com.example.motormania.viewmodel
 
 import android.app.Application
-import androidx.compose.ui.text.toUpperCase
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
-import com.example.guia_22.model.UsuarioErrores
-import com.example.guia_22.model.UsuarioUiState
+import com.example.motormania.model.UsuarioErrores
+import com.example.motormania.model.UsuarioUiState
 import com.example.motormania.data.local.AppDataBase
-import com.example.motormania.model.ProductoUiState
-import com.example.motormania.repository.ProductoRepository
 import com.example.motormania.repository.UsuarioRepository
 import com.example.motormania.sesion.getUsuarioUiStateOnce
 import com.example.motormania.sesion.saveUserData
