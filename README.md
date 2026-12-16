@@ -2,6 +2,8 @@
 
 **Aplicación móvil Android para la administración de inventario y el control de movimientos de productos.**
 
+**Nombre del proyecto:** MotorMania  
+
 ## Integrantes
 
 - Adrián Galo López Ortega
